@@ -30,15 +30,53 @@ export function validateOffer(f) {
   if (title.length < 3) e.title = "Give the offer a short title";
   else if (title.length > 120) e.title = "At most 120 characters";
   if (f.terms.trim().length > 2000) e.terms = "At most 2,000 characters";
+  const age = (v) => (String(v ?? "").trim() === "" ? null : Number(v));
+  const min = age(f.ageMin);
+  const max = age(f.ageMax);
+  const bad = (n) => n !== null && (!Number.isInteger(n) || n < 10 || n > 100);
+  if (bad(min)) e.ageMin = "A whole number from 10 to 100";
+  if (bad(max)) e.ageMax = "A whole number from 10 to 100";
+  if (!e.ageMin && !e.ageMax && min !== null && max !== null && min > max)
+    e.ageMax = "Must be at least the minimum age";
   return e;
+}
+
+// Who an offer is for (couponOffer.service.js: targetGender, ageMin, ageMax). Customers only get
+// offers they match; one whose gender or age isn't known only gets offers open to everyone.
+export const AUDIENCES = [
+  { value: "all", label: "Everyone" },
+  { value: "female", label: "Women" },
+  { value: "male", label: "Men" },
+];
+
+/** "Women · 18–35", "Everyone · any age", "Men · 25+", "Everyone · up to 40". */
+export function audienceLabel(o) {
+  const who =
+    AUDIENCES.find((a) => a.value === (o.targetGender ?? "all"))?.label ??
+    "Everyone";
+  const { ageMin: min, ageMax: max } = o;
+  const ages =
+    min != null && max != null
+      ? `${min}–${max}`
+      : min != null
+        ? `${min}+`
+        : max != null
+          ? `up to ${max}`
+          : "any age";
+  return `${who} · ${ages}`;
 }
 
 // Every coupon is valid for a fixed 30 days (set by Yulo), so an offer has no validity of its own.
 export const COUPON_VALIDITY_DAYS = 30;
 
+const ageOrNull = (v) => (String(v ?? "").trim() === "" ? null : Number(v));
+
 export const offerBody = (f) => ({
   title: f.title.trim(),
   terms: f.terms.trim(),
+  targetGender: f.targetGender ?? "all",
+  ageMin: ageOrNull(f.ageMin),
+  ageMax: ageOrNull(f.ageMax),
 });
 
 /**
@@ -140,6 +178,9 @@ function OfferCard({ offer, onEdit, onChanged }) {
               {offer.terms}
             </p>
           ) : null}
+          <p className="mt-1 text-xs font-medium text-[#8a3a0a]">
+            For: {audienceLabel(offer)}
+          </p>
           <p className="mt-1 text-xs text-muted-foreground">
             {`Valid ${offer.validityDays ?? COUPON_VALIDITY_DAYS} days from when the customer gets it`}{" "}
             · updated {formatDate(offer.updatedAt)}
@@ -191,6 +232,9 @@ function OfferForm({ offer, onSaved, onCancel }) {
   const [f, setF] = useState({
     title: offer?.title ?? "",
     terms: offer?.terms ?? "",
+    targetGender: offer?.targetGender ?? "all",
+    ageMin: offer?.ageMin ?? "",
+    ageMax: offer?.ageMax ?? "",
   });
   const [errors, setErrors] = useState({});
   const [error, setError] = useState("");
@@ -252,6 +296,50 @@ function OfferForm({ offer, onSaved, onCancel }) {
               <p className="mt-1.5 text-xs text-red-600">{errors.terms}</p>
             ) : null}
           </div>
+          <fieldset>
+            <legend className="text-sm font-medium">Who is this offer for?</legend>
+            <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Who is this offer for?">
+              {AUDIENCES.map((a) => (
+                <button
+                  key={a.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={f.targetGender === a.value}
+                  onClick={() => setF((x) => ({ ...x, targetGender: a.value }))}
+                  className={
+                    f.targetGender === a.value
+                      ? "rounded-full border border-[#D9480F] bg-[#FFF3E0] px-4 py-1.5 text-sm font-semibold text-[#D9480F]"
+                      : "rounded-full border border-input bg-white px-4 py-1.5 text-sm"
+                  }
+                >
+                  {a.label}
+                </button>
+              ))}
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:max-w-sm">
+              <TextField
+                id="offer-age-min"
+                label="Minimum age (optional)"
+                inputMode="numeric"
+                placeholder="Any"
+                value={f.ageMin}
+                onChange={set("ageMin")}
+                error={errors.ageMin}
+              />
+              <TextField
+                id="offer-age-max"
+                label="Maximum age (optional)"
+                inputMode="numeric"
+                placeholder="Any"
+                value={f.ageMax}
+                onChange={set("ageMax")}
+                error={errors.ageMax}
+              />
+            </div>
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              Only customers who match get this offer. Customers who haven&apos;t told us their gender or age only get offers for everyone, at any age.
+            </p>
+          </fieldset>
           <p className="text-sm text-muted-foreground">
             Customers can use each coupon for {COUPON_VALIDITY_DAYS} days from
             when they get it.

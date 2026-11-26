@@ -17,7 +17,7 @@ import { offersApi } from "@/api/seller.api";
 import { apiError, renderWith } from "@/test/renderWith";
 import { makeSession } from "@/test/sessions";
 import { OFFERS } from "@/test/fixtures";
-import OffersPage, { offerBody, validateOffer } from "./OffersPage";
+import OffersPage, { audienceLabel, offerBody, validateOffer } from "./OffersPage";
 
 const render = () =>
   renderWith(<OffersPage />, { session: makeSession(), path: "/offers" });
@@ -81,6 +81,9 @@ describe("Offers", () => {
     expect(offersApi.create).toHaveBeenCalledWith({
       title: "Free head massage",
       terms: "With any haircut",
+      targetGender: "all",
+      ageMin: null,
+      ageMax: null,
     });
     expect(await screen.findByTestId("offer-o9")).toBeTruthy();
     expect(screen.queryByLabelText("Title")).toBeNull();
@@ -109,6 +112,9 @@ describe("Offers", () => {
     expect(offersApi.update).toHaveBeenCalledWith("o1", {
       title: "25% off any haircut",
       terms: "Weekdays only",
+      targetGender: "all",
+      ageMin: null,
+      ageMax: null,
     });
     expect(
       within(await screen.findByTestId("offer-o1")).getByText("In review"),
@@ -191,6 +197,22 @@ describe("Offers", () => {
     expect(offerBody({ title: " A b c ", terms: " t " })).toEqual({
       title: "A b c",
       terms: "t",
+      targetGender: "all",
+      ageMin: null,
+      ageMax: null,
     });
+    // Who the offer is for: gender and an optional age range, checked like the server.
+    expect(
+      offerBody({ title: "Ladies", terms: "", targetGender: "female", ageMin: "18", ageMax: "35" }),
+    ).toMatchObject({ targetGender: "female", ageMin: 18, ageMax: 35 });
+    expect(validateOffer({ title: "Ladies", terms: "", ageMin: "40", ageMax: "20" })).toEqual({
+      ageMax: "Must be at least the minimum age",
+    });
+    expect(validateOffer({ title: "Ladies", terms: "", ageMin: "5", ageMax: "" })).toEqual({
+      ageMin: "A whole number from 10 to 100",
+    });
+    expect(audienceLabel({ targetGender: "female", ageMin: 18, ageMax: 35 })).toBe("Women · 18–35");
+    expect(audienceLabel({ targetGender: "all", ageMin: null, ageMax: null })).toBe("Everyone · any age");
+    expect(audienceLabel({ targetGender: "male", ageMin: 25, ageMax: null })).toBe("Men · 25+");
   });
 });
