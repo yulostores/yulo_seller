@@ -5,7 +5,8 @@
 //   seller not approved (pending / rejected)  → status, onboarding and the agreement
 //   seller suspended                          → the status screen only
 //   approved, employee                        → Redeem Coupon and their own account only
-//   approved, owner / manager                 → everything in the sidebar
+//   approved, owner                           → everything in the sidebar
+//   approved, manager                         → everything except Plans and Agreement
 
 import {
   LayoutDashboard,
@@ -47,6 +48,11 @@ export const NAV_ITEMS = [
   { path: PATHS.profile, label: "Profile", icon: Store },
 ];
 
+// The owner's alone: what the business pays and the agreement it signed.
+const OWNER_ONLY = new Set([PATHS.plans, PATHS.agreement]);
+const isManager = (session) => session?.user?.role === "manager";
+const MANAGER_NAV = NAV_ITEMS.filter((n) => !OWNER_ONLY.has(n.path));
+
 const EMPLOYEE_NAV = [
   { path: PATHS.redeem, label: "Redeem Coupon", icon: Ticket },
   { path: PATHS.account, label: "My account", icon: UserRound },
@@ -87,7 +93,10 @@ export function homeFor(session) {
 
 /** The screens this session may open. */
 export function allowedPaths(session) {
-  return ALLOWED[accessLevel(session)];
+  const paths = ALLOWED[accessLevel(session)];
+  return accessLevel(session) === "full" && isManager(session)
+    ? paths.filter((p) => !OWNER_ONLY.has(p))
+    : paths;
 }
 
 /** Whether `pathname` (or a screen under it, e.g. /reports/coupons) may be opened. */
@@ -100,7 +109,7 @@ export function canVisit(session, pathname) {
 /** The navigation for this session (empty when there is no app shell). */
 export function navFor(session) {
   const level = accessLevel(session);
-  if (level === "full") return NAV_ITEMS;
+  if (level === "full") return isManager(session) ? MANAGER_NAV : NAV_ITEMS;
   if (level === "employee") return EMPLOYEE_NAV;
   return [];
 }

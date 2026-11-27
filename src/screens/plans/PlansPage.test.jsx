@@ -454,9 +454,9 @@ describe("Plans — roles", () => {
     expect(screen.getByRole("table")).toBeTruthy();
   });
 
-  it("employees never reach the Plans screen; owners and managers do", () => {
+  it("only owners reach the Plans screen", () => {
     expect(canVisit(makeSession({ role: "employee" }), "/plans")).toBe(false);
-    expect(canVisit(makeSession({ role: "manager" }), "/plans")).toBe(true);
+    expect(canVisit(makeSession({ role: "manager" }), "/plans")).toBe(false);
     expect(canVisit(makeSession({ role: "owner" }), "/plans")).toBe(true);
   });
 });

@@ -44,6 +44,8 @@ function expected(role, status) {
     };
   if (role === "employee")
     return { home: PATHS.redeem, screens: [PATHS.redeem, PATHS.account] };
+  // Plans and the agreement are the owner's alone.
+  const ownerOnly = role === "owner" ? [PATHS.plans, PATHS.agreement] : [];
   return {
     home: PATHS.dashboard,
     screens: [
@@ -51,9 +53,8 @@ function expected(role, status) {
       PATHS.redeem,
       PATHS.reports,
       PATHS.offers,
-      PATHS.plans,
+      ...ownerOnly,
       PATHS.reminders,
-      PATHS.agreement,
       PATHS.profile,
       PATHS.account,
     ],
@@ -101,13 +102,13 @@ describe("access rules — every role × seller status", () => {
     );
   });
 
-  it("navigation: the full sidebar for owners and managers, Redeem + account for employees, none otherwise", () => {
+  it("navigation: the full sidebar for owners, all but Plans and Agreement for managers, Redeem + account for employees, none otherwise", () => {
     expect(navFor(makeSession({ role: "owner" })).map((n) => n.label)).toEqual(
       FULL_SIDEBAR,
     );
     expect(
       navFor(makeSession({ role: "manager" })).map((n) => n.label),
-    ).toEqual(FULL_SIDEBAR);
+    ).toEqual(FULL_SIDEBAR.filter((l) => l !== "Plans" && l !== "Agreement"));
     expect(
       navFor(makeSession({ role: "employee" })).map((n) => n.label),
     ).toEqual(["Redeem Coupon", "My account"]);

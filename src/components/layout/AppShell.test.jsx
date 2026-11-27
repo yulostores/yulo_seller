@@ -49,9 +49,11 @@ describe("AppShell", () => {
     expect(screen.getByText("redeem screen")).toBeTruthy();
   });
 
-  it("manager: the same sidebar, Manager badge", () => {
+  it("manager: the sidebar without Plans and Agreement, Manager badge", () => {
     renderShell(makeSession({ role: "manager", name: "Meera Nair" }));
-    expect(linksIn("Main navigation")).toHaveLength(8);
+    expect(linksIn("Main navigation")).toHaveLength(6);
+    expect(linksIn("Main navigation")).not.toContain("Plans");
+    expect(linksIn("Main navigation")).not.toContain("Agreement");
     expect(screen.getByText("Manager")).toBeTruthy();
   });
 

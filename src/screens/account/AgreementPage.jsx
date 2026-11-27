@@ -102,7 +102,9 @@ export default function AgreementPage() {
   return page(
     <Card>
       <CardHeader className="flex-row items-center justify-between gap-3 space-y-0">
-        <CardTitle>Version {a.version}</CardTitle>
+        <CardTitle>
+                  {a.scope === "category" && a.categoryName ? `${a.categoryName} partner agreement · ` : ""}Version {a.version}
+                </CardTitle>
         {a.upToDate ? (
           <Badge variant="ok">Accepted</Badge>
         ) : (
