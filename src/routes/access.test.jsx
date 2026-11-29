@@ -28,6 +28,7 @@ const FULL_SIDEBAR = [
   "Reports",
   "Offers",
   "Plans",
+  "Invoices",
   "Reminder SMS",
   "Agreement",
   "Profile",
@@ -45,7 +46,7 @@ function expected(role, status) {
   if (role === "employee")
     return { home: PATHS.redeem, screens: [PATHS.redeem, PATHS.account] };
   // Plans and the agreement are the owner's alone.
-  const ownerOnly = role === "owner" ? [PATHS.plans, PATHS.agreement] : [];
+  const ownerOnly = role === "owner" ? [PATHS.plans, PATHS.invoices, PATHS.agreement] : [];
   return {
     home: PATHS.dashboard,
     screens: [
@@ -108,13 +109,13 @@ describe("access rules — every role × seller status", () => {
     );
     expect(
       navFor(makeSession({ role: "manager" })).map((n) => n.label),
-    ).toEqual(FULL_SIDEBAR.filter((l) => l !== "Plans" && l !== "Agreement"));
+    ).toEqual(FULL_SIDEBAR.filter((l) => l !== "Plans" && l !== "Invoices" && l !== "Agreement"));
     expect(
       navFor(makeSession({ role: "employee" })).map((n) => n.label),
     ).toEqual(["Redeem Coupon", "My account"]);
     expect(navFor(makeSession({ status: "pending" }))).toEqual([]);
     expect(navFor(null)).toEqual([]);
-    expect(NAV_ITEMS).toHaveLength(8);
+    expect(NAV_ITEMS).toHaveLength(9);
   });
 });
 

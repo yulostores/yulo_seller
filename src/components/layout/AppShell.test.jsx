@@ -37,6 +37,7 @@ describe("AppShell", () => {
       "Reports",
       "Offers",
       "Plans",
+      "Invoices",
       "Reminder SMS",
       "Agreement",
       "Profile",
@@ -54,6 +55,7 @@ describe("AppShell", () => {
     expect(linksIn("Main navigation")).toHaveLength(6);
     expect(linksIn("Main navigation")).not.toContain("Plans");
     expect(linksIn("Main navigation")).not.toContain("Agreement");
+    expect(linksIn("Main navigation")).not.toContain("Invoices");
     expect(screen.getByText("Manager")).toBeTruthy();
   });
 

@@ -161,3 +161,14 @@ export const smsApi = {
   /** { credits, reminderLeadDays, perSms, expiringSoon, sent } */
   reminders: () => data(client.get("/seller/reminders")),
 };
+
+// Tax invoices for what the business bought from Yulo (owner only).
+export const invoicesApi = {
+  /** { invoices, total, page, limit, pages } */
+  list: (params = {}) => data(client.get("/seller/invoices", { params })),
+  /** The invoice as a PDF Blob (needs the session token, so it's fetched, not linked). */
+  pdf: (id) =>
+    client
+      .get(`/seller/invoices/${id}/pdf`, { responseType: "blob" })
+      .then((res) => res.data),
+};

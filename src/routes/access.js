@@ -6,7 +6,7 @@
 //   seller suspended                          → the status screen only
 //   approved, employee                        → Redeem Coupon and their own account only
 //   approved, owner                           → everything in the sidebar
-//   approved, manager                         → everything except Plans and Agreement
+//   approved, manager                         → everything except Plans, Invoices and Agreement
 
 import {
   LayoutDashboard,
@@ -14,6 +14,7 @@ import {
   Ticket,
   Tag,
   CreditCard,
+  Receipt,
   MessageSquareText,
   FileSignature,
   Store,
@@ -30,6 +31,7 @@ export const PATHS = {
   redeem: "/redeem",
   offers: "/offers",
   plans: "/plans",
+  invoices: "/invoices",
   reminders: "/reminders",
   agreement: "/agreement",
   profile: "/profile",
@@ -43,13 +45,14 @@ export const NAV_ITEMS = [
   { path: PATHS.reports, label: "Reports", icon: BarChart3 },
   { path: PATHS.offers, label: "Offers", icon: Tag },
   { path: PATHS.plans, label: "Plans", icon: CreditCard },
+  { path: PATHS.invoices, label: "Invoices", icon: Receipt },
   { path: PATHS.reminders, label: "Reminder SMS", icon: MessageSquareText },
   { path: PATHS.agreement, label: "Agreement", icon: FileSignature },
   { path: PATHS.profile, label: "Profile", icon: Store },
 ];
 
-// The owner's alone: what the business pays and the agreement it signed.
-const OWNER_ONLY = new Set([PATHS.plans, PATHS.agreement]);
+// The owner's alone: what the business pays (plans, invoices) and the agreement it signed.
+const OWNER_ONLY = new Set([PATHS.plans, PATHS.invoices, PATHS.agreement]);
 const isManager = (session) => session?.user?.role === "manager";
 const MANAGER_NAV = NAV_ITEMS.filter((n) => !OWNER_ONLY.has(n.path));
 

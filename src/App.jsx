@@ -21,6 +21,7 @@ const OnboardingWizard = lazy(
 const AgreementPage = lazy(() => import("@/screens/account/AgreementPage"));
 const ProfilePage = lazy(() => import("@/screens/account/ProfilePage"));
 const PlansPage = lazy(() => import("@/screens/plans/PlansPage"));
+const InvoicesPage = lazy(() => import("@/screens/invoices/InvoicesPage"));
 const DashboardPage = lazy(() => import("@/screens/dashboard/DashboardPage"));
 const ReportsPage = lazy(() => import("@/screens/reports/ReportsPage"));
 const OffersPage = lazy(() => import("@/screens/offers/OffersPage"));
@@ -54,6 +55,7 @@ export default function App() {
             <Route path={`${PATHS.reports}/*`} element={<ReportsPage />} />
             <Route path={PATHS.offers} element={<OffersPage />} />
             <Route path={PATHS.plans} element={<PlansPage />} />
+            <Route path={PATHS.invoices} element={<InvoicesPage />} />
             <Route path={PATHS.reminders} element={<RemindersPage />} />
             <Route path={PATHS.profile} element={<ProfilePage />} />
             <Route path={PATHS.account} element={<AccountPage />} />
